@@ -91,20 +91,22 @@ def leer_ficha(url):
             precio = v.get("price_number")
             if not precio:
                 continue
-            # el color va FUERA del item_group_id: Meta muestra una sola
-            # variante por grupo, y si el color va adentro desaparece medio
-            # catalogo. La medida (option1) si va agrupada.
+            # El grupo es el product_id pelado, igual que el catalogo que la
+            # app de Tiendanube publica (verificado: retailer_id 1533904251 ->
+            # retailer_product_group_id 347365089).
+            #
+            # NO meter option0 en la clave. En Suref option0 es la MEDIDA en 85
+            # de los 97 productos, no el color: el color ya viene como
+            # product_id distinto desde Tiendanube. Sufijar por option0 parte
+            # cada rejilla en 40 grupos de una medida cada uno.
             grupo = str(v["product_id"])
-            if v.get("option0"):
-                grupo += "-" + re.sub(r"[^a-z0-9]+", "", str(v["option0"]).lower())
-            etiqueta = " ".join(str(v[o]) for o in ("option0", "option1", "option2") if v.get(o))
             stock = v.get("stock")
             disponible = v.get("available", True) and (stock is None or stock > 0)
             promo = v.get("promotional_price_number")
             filas.append({
                 "id": str(v["id"]),
                 "item_group_id": grupo,
-                "title": (f"{nombre} {etiqueta}".strip())[:195],
+                "title": nombre[:195],   # sin la variante: el grupo comparte titulo
                 "description": desc[:4900] or nombre,
                 "availability": "in stock" if disponible else "out of stock",
                 "condition": "new",
